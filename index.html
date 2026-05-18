@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title> TemuTrip — Jelajahi Keindahan Indonesia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a class="nav-logo" href="#" onclick="showPage('home')">TemuTrip</a>
+      <div class="nav-links">
+        <a href="#" class="nav-link active" onclick="showPage('home')">Beranda</a>
+        <a href="#" class="nav-link" onclick="showPage('destinations')">Destinasi</a>
+        <a href="#" class="nav-link" onclick="showPage('favorites')">Favorit <span class="badge-nav" id="fav-badge" style="display:none">0</span></a>
+        <a href="#" class="nav-link" onclick="showPage('about')">Tentang</a>
+      </div>
+      <div class="nav-right">
+        <div class="nav-search-wrap">
+          <input type="text" class="nav-search" id="navSearch" placeholder="Cari destinasi…" oninput="liveSearch(this.value)"/>
+          <span class="nav-search-icon"></span>
+        </div>
+        <div class="nav-avatar" onclick="showPage('profile')">
+          <img src="https://i.pravatar.cc/100?img=47" alt="avatar"/>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- PAGE: HOME -->
+  <div class="page" id="page-home">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-bg">
+        <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=1600&q=80" alt="hero" class="hero-img"/>
+        <div class="hero-overlay"></div>
+      </div>
+      <div class="hero-content">
+        <p class="hero-eyebrow">Selamat Datang di TemuTrip</p>
+        <h1 class="hero-title">Temukan Surga<br/><em>Tersembunyi</em> Indonesia</h1>
+        <p class="hero-sub">Ribuan destinasi menakjubkan menantimu. Dari sabang sampai merauke.</p>
+        <div class="hero-search">
+          <input type="text" id="heroSearch" placeholder="Mau ke mana hari ini?" oninput="liveSearch(this.value); syncSearch(this.value)"/>
+          <button class="hero-search-btn" onclick="showPage('destinations')">Cari →</button>
+        </div>
+        <div class="hero-tags">
+          <span onclick="filterMood('healing')"> Healing</span>
+          <span onclick="filterMood('adventure')"> Adventure</span>
+          <span onclick="filterMood('romantic')"> Romantic</span>
+          <span onclick="filterMood('culture')"> Culture</span>
+        </div>
+      </div>
+      <div class="hero-scroll-hint">↓ Scroll untuk jelajahi</div>
+    </section>
+
+    <!-- STATS BAR -->
+    <div class="stats-bar">
+      <div class="stat-item"><strong>500+</strong><span>Destinasi</span></div>
+      <div class="stat-sep"></div>
+      <div class="stat-item"><strong>34</strong><span>Provinsi</span></div>
+      <div class="stat-sep"></div>
+      <div class="stat-item"><strong>50K+</strong><span>Traveler</span></div>
+      <div class="stat-sep"></div>
+      <div class="stat-item"><strong>4.9★</strong><span>Rating</span></div>
+    </div>
+
+    <!-- MOOD FILTER -->
+    <section class="section">
+      <div class="section-head"><h2>Pilih Mood Perjalananmu</h2></div>
+      <div class="mood-row">
+        <button class="mood-chip active" onclick="filterMood('all', this)"> Semua</button>
+        <button class="mood-chip" onclick="filterMood('healing', this)"> Healing</button>
+        <button class="mood-chip" onclick="filterMood('fun', this)"> Fun</button>
+        <button class="mood-chip" onclick="filterMood('romantic', this)"> Romantic</button>
+        <button class="mood-chip" onclick="filterMood('aesthetic', this)"> Aesthetic</button>
+        <button class="mood-chip" onclick="filterMood('adventure', this)"> Adventure</button>
+        <button class="mood-chip" onclick="filterMood('culture', this)"> Culture</button>
+      </div>
+    </section>
+
+    <!-- FEATURED -->
+    <section class="section">
+      <div class="section-head">
+        <h2>Destinasi Populer</h2>
+        <a href="#" onclick="showPage('destinations')">Lihat semua →</a>
+      </div>
+      <div class="dest-grid" id="featuredGrid"></div>
+    </section>
+
+    <!-- TRENDING -->
+    <section class="section section-dark">
+      <div class="section-head">
+        <h2>Sedang Trending </h2>
+        <a href="#" onclick="showPage('destinations')">Lihat semua →</a>
+      </div>
+      <div class="trending-row" id="trendingRow"></div>
+    </section>
+
+    <!-- NEWSLETTER -->
+    <section class="section newsletter-section">
+      <div class="newsletter-box">
+        <h2>Dapatkan Inspirasi Perjalanan</h2>
+        <p>Langganan newsletter kami dan dapatkan rekomendasi destinasi eksklusif setiap minggu.</p>
+        <div class="newsletter-form">
+          <input type="email" placeholder="Email kamu…"/>
+          <button>Subscribe</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- PAGE: DESTINATIONS -->
+  <div class="page hidden" id="page-destinations">
+    <div class="page-header">
+      <h1>Jelajahi Semua Destinasi</h1>
+      <p>Temukan destinasi impianmu dari seluruh nusantara</p>
+    </div>
+    <div class="dest-toolbar">
+      <div class="dest-search-wrap">
+        <span></span>
+        <input type="text" id="destSearch" placeholder="Cari destinasi, kota, atau kategori…" oninput="liveSearch(this.value); syncSearch(this.value)"/>
+      </div>
+      <div class="dest-filters">
+        <select onchange="filterRating(this.value)">
+          <option value="all"> Semua Rating</option>
+          <option value="4.9">4.9+</option>
+          <option value="4.8">4.8+</option>
+          <option value="4.7">4.7+</option>
+        </select>
+        <select onchange="filterSort(this.value)">
+          <option value="default">Urutkan</option>
+          <option value="rating">Rating Tertinggi</option>
+          <option value="name">Nama A-Z</option>
+          <option value="popular">Terpopuler</option>
+        </select>
+      </div>
+    </div>
+    <div class="mood-row" style="padding: 0 60px 20px;">
+      <button class="mood-chip active" onclick="filterMood('all', this)"> Semua</button>
+      <button class="mood-chip" onclick="filterMood('healing', this)"> Healing</button>
+      <button class="mood-chip" onclick="filterMood('fun', this)"> Fun</button>
+      <button class="mood-chip" onclick="filterMood('romantic', this)"> Romantic</button>
+      <button class="mood-chip" onclick="filterMood('aesthetic', this)"> Aesthetic</button>
+      <button class="mood-chip" onclick="filterMood('adventure', this)"> Adventure</button>
+      <button class="mood-chip" onclick="filterMood('culture', this)"> Culture</button>
+    </div>
+    <div class="dest-grid wide" id="allGrid"></div>
+    <div class="no-result hidden" id="noResult"> Tidak ada destinasi yang cocok.</div>
+  </div>
+
+  <!-- PAGE: FAVORITES -->
+  <div class="page hidden" id="page-favorites">
+    <div class="page-header">
+      <h1>Favorit Saya </h1>
+      <p>Destinasi yang sudah kamu simpan</p>
+    </div>
+    <div class="fav-empty hidden" id="favEmpty">
+      <div class="fav-empty-icon">🗺️</div>
+      <h3>Belum ada favorit</h3>
+      <p>Klik ikon  pada kartu destinasi untuk menyimpannya di sini.</p>
+      <button onclick="showPage('destinations')">Jelajahi Destinasi</button>
+    </div>
+    <div class="dest-grid wide" id="favGrid"></div>
+  </div>
+
+  <!-- PAGE: PROFILE -->
+  <div class="page hidden" id="page-profile">
+    <div class="profile-banner">
+      <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&q=80" alt="cover"/>
+      <div class="profile-banner-overlay"></div>
+    </div>
+    <div class="profile-body">
+      <div class="profile-card">
+        <div class="profile-avatar-wrap">
+          <img src="https://i.pravatar.cc/200?img=47" alt="avatar" class="profile-avatar"/>
+          <button class="profile-edit-btn"> Edit Foto</button>
+        </div>
+        <div class="profile-info">
+          <h2>Kamu</h2>
+          <p class="profile-bio">Travel enthusiast  | Indonesia Explorer | 17 kota dijelajahi</p>
+          <div class="profile-badges">
+            <span class="badge"> Explorer</span>
+            <span class="badge"> Healing Lover</span>
+            <span class="badge"> Photographer</span>
+          </div>
+        </div>
+        <div class="profile-stats-row">
+          <div class="pstat"><strong id="pstat-saved">0</strong><span>Disimpan</span></div>
+          <div class="pstat"><strong>17</strong><span>Dikunjungi</span></div>
+          <div class="pstat"><strong>24</strong><span>Review</span></div>
+          <div class="pstat"><strong>4.8★</strong><span>Rata-rata</span></div>
+        </div>
+      </div>
+      <div class="profile-cols">
+        <div class="profile-col">
+          <h3 class="col-title">Pengaturan Akun</h3>
+          <div class="menu-list">
+            <div class="menu-row"><span>👤</span><span>Edit Profil</span><span>›</span></div>
+            <div class="menu-row"><span>🔔</span><span>Notifikasi</span><span>›</span></div>
+            <div class="menu-row"><span>🌐</span><span>Bahasa — Indonesia</span><span>›</span></div>
+            <div class="menu-row"><span>🔒</span><span>Privasi & Keamanan</span><span>›</span></div>
+            <div class="menu-row danger"><span>🚪</span><span>Keluar</span><span>›</span></div>
+          </div>
+        </div>
+        <div class="profile-col">
+          <h3 class="col-title">Aktivitas Terbaru</h3>
+          <div class="activity-list">
+            <div class="activity-item">
+              <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=80&q=80" alt=""/>
+              <div><strong>Pulau Bali</strong><p>Ditambahkan ke favorit · 2 jam lalu</p></div>
+            </div>
+            <div class="activity-item">
+              <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=80&q=80" alt=""/>
+              <div><strong>Raja Ampat</strong><p>Dilihat · 1 hari lalu</p></div>
+            </div>
+            <div class="activity-item">
+              <img src="https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b?w=80&q=80" alt=""/>
+              <div><strong>Gunung Bromo</strong><p>Diberi rating ⭐ 5 · 3 hari lalu</p></div>
+            </div>
+            <div class="activity-item">
+              <img src="https://images.unsplash.com/photo-1571406252241-db0280bd36cd?w=80&q=80" alt=""/>
+              <div><strong>Yogyakarta</strong><p>Review ditulis · 1 minggu lalu</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: ABOUT -->
+  <div class="page hidden" id="page-about">
+    <div class="about-hero">
+      <h1>Tentang TemuTrip</h1>
+      <p>Platform perjalanan terpercaya untuk menjelajahi keindahan Nusantara</p>
+    </div>
+    <div class="about-body">
+      <div class="about-grid">
+        <div class="about-card"><div class="about-icon"></div><h3>Misi Kami</h3><p>Memperkenalkan keindahan Indonesia kepada dunia dan mendorong pariwisata berkelanjutan yang menguntungkan komunitas lokal.</p></div>
+        <div class="about-card"><div class="about-icon"></div><h3>Kuratasi Konten</h3><p>Setiap destinasi dikurasi oleh tim traveler lokal berpengalaman agar kamu mendapatkan informasi yang akurat dan terpercaya.</p></div>
+        <div class="about-card"><div class="about-icon"></div><h3>Komunitas</h3><p>Bergabunglah dengan 50.000+ traveler yang sudah berbagi pengalaman dan inspirasi perjalanan bersama kami.</p></div>
+        <div class="about-card"><div class="about-icon"></div><h3>Pariwisata Hijau</h3><p>Kami berkomitmen mendukung destinasi ramah lingkungan dan membantu melestarikan alam Indonesia.</p></div>
+      </div>
+      <div class="about-team">
+        <h2>Tim Kami</h2>
+        <div class="team-row">
+          <div class="team-member"><img src="https://i.pravatar.cc/100?img=11" alt=""/><strong>Andi Saputra</strong><span>Founder & CEO</span></div>
+          <div class="team-member"><img src="https://i.pravatar.cc/100?img=25" alt=""/><strong>Sari Dewi</strong><span>Head of Content</span></div>
+          <div class="team-member"><img src="https://i.pravatar.cc/100?img=33" alt=""/><strong>Budi Santoso</strong><span>Lead Developer</span></div>
+          <div class="team-member"><img src="https://i.pravatar.cc/100?img=44" alt=""/><strong>Rina Kusuma</strong><span>Design Lead</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay hidden" id="modalOverlay" onclick="closeModal(event)">
+    <div class="modal" id="modal">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-img-wrap">
+        <img id="modalImg" src="" alt=""/>
+        <div class="modal-img-overlay"></div>
+        <div class="modal-img-badge" id="modalTag"></div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-header-row">
+          <div>
+            <h2 id="modalName"></h2>
+            <p id="modalLoc" class="modal-loc"></p>
+          </div>
+          <div class="modal-rating-big" id="modalRating"></div>
+        </div>
+        <p id="modalDesc" class="modal-desc"></p>
+        <div class="modal-info-row">
+          <div class="modal-info-item"><span class="info-label">Waktu Terbaik</span><span id="modalTime" class="info-val"></span></div>
+          <div class="modal-info-item"><span class="info-label">Tiket Masuk</span><span id="modalPrice" class="info-val"></span></div>
+          <div class="modal-info-item"><span class="info-label">Durasi Ideal</span><span id="modalDur" class="info-val"></span></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-primary" id="modalFavBtn" onclick="toggleFavFromModal()">🔖 Simpan ke Favorit</button>
+          <button class="btn-secondary">📍 Lihat di Maps</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo"> TemuTrip</div>
+        <p>Platform perjalanan terpercaya untuk menjelajahi keindahan Indonesia dari Sabang sampai Merauke.</p>
+        <div class="footer-socials"><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="footer-col">
+        <strong>Jelajahi</strong>
+        <a href="#">Destinasi Populer</a>
+        <a href="#">Destinasi Tersembunyi</a>
+        <a href="#">Wisata Kuliner</a>
+        <a href="#">Wisata Budaya</a>
+      </div>
+      <div class="footer-col">
+        <strong>Informasi</strong>
+        <a href="#">Tentang Kami</a>
+        <a href="#">Blog Travel</a>
+        <a href="#">Panduan Wisata</a>
+        <a href="#">Karir</a>
+      </div>
+      <div class="footer-col">
+        <strong>Bantuan</strong>
+        <a href="#">FAQ</a>
+        <a href="#">Hubungi Kami</a>
+        <a href="#">Kebijakan Privasi</a>
+        <a href="#">Syarat & Ketentuan</a>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 TemuTrip. Dibuat dengan hati untuk Nusantara.</div>
+  </footer>
+
+  <script src="scripts.js"></script>
+</body>
+</html>
